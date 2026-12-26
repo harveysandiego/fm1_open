@@ -126,8 +126,27 @@ FM1_AUDIO_CODE void groove_midi_note(unsigned track, unsigned note, unsigned vel
     unsigned ch = (config.channel[track >> 1] >> (4U * (track & 1U))) & 15U;
     enqueue(track & 1U, track, config.flags & 7U, (velocity ? 0x90U : 0x80U) | ch, note, velocity);
 }
+/* fm1_dx7_panic leaves the DX7 amplitude modulators at full attenuation until a
+ * controller arrives, which silences the LFO tremolo a bleat depends on. Every
+ * panic reports here first, so note the track and let the control task send a
+ * neutral channel pressure. Unlike CC1 it is ignored by the other engines. */
+static WORD modulation_reset[GROOVE_TRACKS];
 FM1_AUDIO_CODE void groove_midi_track_reset(unsigned track)
-{ enqueue(track & 1U, track, config.flags & 7U, 0xf6, 0, 0); }
+{
+    modulation_reset[track] = 1;
+    enqueue(track & 1U, track, config.flags & 7U, 0xf6, 0, 0);
+}
+static void modulation_poll(void)
+{
+    for (unsigned t = 0; t < GROOVE_TRACKS; ++t) {
+        if (!modulation_reset[t]) continue;
+        modulation_reset[t] = 0;
+        barrier();
+        if (groove_source_type(t) != GROOVE_DX7 || groove_track_role(t) == GROOVE_TRACK_OFF) continue;
+        const uint8_t pressure[2] = {(uint8_t)(0xd0U | groove_midi_input_channel(t)), 0};
+        (void)fm1_midi_post(pressure, 2);
+    }
+}
 FM1_AUDIO_CODE void groove_midi_transport(unsigned owner, uint8_t status)
 {
     if (owner || !(config.flags & CLOCK_OUT) || groove_clock_mode()) return;
@@ -219,6 +238,7 @@ static void release_owner(unsigned owner, unsigned ports)
 }
 void groove_midi_poll(void)
 {
+    modulation_poll();
     unsigned ready = fm1_midi_ready_ports();
     for (unsigned p = 0; p < 3; ++p) {
         if ((ready_seen & ~ready) & (1U << p)) recover(p);
