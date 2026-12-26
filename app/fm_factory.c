@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only WITH GPL-3.0-linking-exception */
 #include "fm_patch.h"
-#include "fm_factory.inc"
+#include "goat_bank.inc" /* V15 bank with goats in programs 1..16 */
 
 /* Expand once during startup, before the audio owners are running. MIDI
  * program changes then read SRAM without decompression or heap allocation. */

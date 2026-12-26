@@ -1341,22 +1341,37 @@ static __attribute__((noinline)) void edit_page_draw(unsigned visible)
         text(8, 231, "EDIT BACK  HOLD EDIT MORE", 1, DIM, BACK);
     }
 }
+/* Left half of a goat, 21 rows of ten 3-bit cells from bit 0: nothing, horn,
+ * white, pink, yellow, beard. The right half is its mirror image. */
+static const uint32_t boot_goat[21] = {
+    0x00000240, 0x00000048, 0x00000048, 0x00000248, 0x00001240, 0x12489200, 0x12490012,
+    0x1249249a, 0x12492490, 0x12422000, 0x12402000, 0x12492000, 0x12490000, 0x12490000,
+    0x13680000, 0x12480000, 0x00080000, 0x12400000, 0x2d000000, 0x2d000000, 0x28000000
+};
 static __attribute__((noinline, cold, minsize)) void boot_draw(void)
 {
+    enum { CELL = 4, LEFT = 80, TOP = 52 };
     if (cache->title_cache != 0) {
         cache->title_cache = 0;
-        text(86, 48, "FM1", 4, TEXT, BACK);
-        text(81, 98, "OFFICIAL OPEN", 1, ACCENT, BACK);
-        text((240 - 12 * (sizeof FM1_RELEASE_VERSION - 1)) / 2, 120,
-             FM1_RELEASE_VERSION, 2, TEXT, BACK);
-        text(102, 208, "M-VAVE", 1, DIM, BACK);
+        text(93, 12, "FM1", 3, TEXT, BACK);
+        text(48, 148, "GOAT EDITION", 2, ACCENT, BACK);
+        static const uint16_t fur[6] = {BACK, 0xac4b, TEXT, 0xf4b2, 0xff06, 0xbdd7};
+        for (unsigned y = 0; y < 21; ++y)
+            for (unsigned x = 0; x < 20; ++x)
+                paint_fill(LEFT + x * CELL, TOP + y * CELL, CELL, CELL,
+                           fur[(boot_goat[y] >> (3 * (x < 10 ? x : 19 - x))) & 7U]);
+        text((240 - 6 * (sizeof FM1_RELEASE_VERSION - 1)) / 2, 208, FM1_RELEASE_VERSION, 1, DIM, BACK);
+        text(102, 224, "M-VAVE", 1, DIM, BACK);
     }
     if (cache->middle_cache == boot_phase) return;
     cache->middle_cache = boot_phase;
-    static const uint8_t height[8] = {8, 18, 30, 42, 42, 30, 18, 8};
-    for (unsigned i = 0; i < 8; ++i)
-        paint_fill(58 + 16 * i, 166 - height[i] / 2, 12, height[i],
-                   i < boot_phase ? colors[i] : PANEL);
+    /* The mouth opens on alternate phases while the bleat spells itself out. */
+    paint_fill(LEFT + 7 * CELL, TOP + 15 * CELL, 6 * CELL, CELL, boot_phase & 1U ? BACK : TEXT);
+    static const char bleat[] = "MEH-EH-EH-EH";
+    for (unsigned i = 0; i < sizeof bleat - 1; ++i) {
+        const char letter[2] = {bleat[i], 0};
+        text(48 + 12 * i, 178, letter, 2, i * 8U < boot_phase * 12U ? colors[i & 7U] : PANEL, BACK);
+    }
 }
 static void draw_page_body(const struct fm1_ble_status *ble)
 {

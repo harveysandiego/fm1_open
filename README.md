@@ -1,5 +1,7 @@
 # FM1 Open V14
 
+> **GOAT EDITION.** An unofficial fork. DX7 programs 1–16 are goats ([`app/goat_voices.inc`](app/goat_voices.inc)), programs 17–128 are unchanged, and all 16 demo songs contain livestock. A DX7 bank A already saved on the device takes priority over the goats. `tests/host/goat_render.c` renders every voice and song to WAV on a PC.
+
 English · [简体中文](README.zh-CN.md)
 
 8 tracks, 8 sample slots, 16 FX demos; binary SDK included.

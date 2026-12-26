@@ -2,7 +2,7 @@
 #ifndef FM1_FM_PATCH_H
 #define FM1_FM_PATCH_H
 #include "engine.h"
-enum { FM1_FM_PROGRAMS = 128, FM1_FM_FACTORY_PROGRAMS = 16 };
+enum { FM1_FM_PROGRAMS = 128, FM1_FM_FACTORY_PROGRAMS = 16, FM1_FM_GOATS = 16 };
 /* Expanded DX7 voices; MIDI programs 0..127, panel positions 1..128. */
 FM1_DSP_CODE void groove_fm_program(uint8_t patch[156], unsigned program);
 /* Original V15 factory bank. Demo projects keep their separate recipe patches. */
